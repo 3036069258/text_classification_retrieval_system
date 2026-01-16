@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中文文本分类与检索系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #search-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        #search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #search-btn {
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        #search-btn:hover {
+            background: #5a67d8;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .category-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .category-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .category-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .category-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .options {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .results-section {
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .results-header {
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .results-header h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .debug-info {
+            font-size: 12px;
+            color: #666;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+            border-left: 3px solid #667eea;
+        }
+
+        .debug-info.show {
+            display: block;
+        }
+
+        .classification-result {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .classification-result.show {
+            display: block;
+        }
+
+        .result-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .result-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .result-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-content {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .result-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .result-category {
+            background: #e9ecef;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .result-id {
+            color: #999;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .loading:after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+            display: none;
+        }
+
+        .no-results.show {
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            border-top: 1px solid #e9ecef;
+            background: #f8f9fa;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .stat-item {
+            background: #f1f3f4;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .search-box {
+                flex-direction: column;
+            }
+
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .category-filters {
+                justify-content: center;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .result-title {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>中文文本分类与检索系统</h1>
+            <p class="subtitle">结合文本分类的中文信息检索系统 - 课程项目演示</p>
+        </header>
+
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="输入中文关键词搜索，支持单字如'中'、'的'...">
+                <button id="search-btn">搜索</button>
+            </div>
+
+            <div class="filters">
+                <div class="category-filters">
+                    <button class="category-btn active" data-category="all">所有类别</button>
+                    {% for id, category in categories %}
+                    <button class="category-btn" data-category="{{ id }}">{{ category }}</button>
+                    {% endfor %}
+                </div>
+
+                <div class="options">
+                    <span>启用分类:</span>
+                    <label class="switch">
+                        <input type="checkbox" id="classification-toggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                    <button id="debug-toggle" style="padding: 5px 10px; font-size: 12px; border: 1px solid #ddd; background: #f9f9f9; border-radius: 3px; cursor: pointer;">调试信息</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-section">
+            <div class="results-header">
+                <h2 id="results-title">搜索结果</h2>
+                <div class="debug-info" id="debug-info">
+                    <!-- 调试信息将在这里显示 -->
+                </div>
+            </div>
+
+            <div class="classification-result" id="classification-result">
+                <strong>查询分类结果:</strong>
+                <span id="predicted-category"></span>
+                <span id="confidence"></span>
+            </div>
+
+            <div class="loading" id="loading">
+                正在搜索中
+            </div>
+
+            <div class="no-results" id="no-results">
+                没有找到相关结果。请尝试不同的搜索词。
+            </div>
+
+            <div class="result-list" id="result-list">
+                <!-- 搜索结果将动态插入这里 -->
+            </div>
+        </div>
+
+        <footer>
+            <p>信息检索课程项目 - 中文文本分类与检索系统 &copy; 2023</p>
+            <div class="stats">
+                <div class="stat-item">支持单字搜索</div>
+                <div class="stat-item">支持分类过滤</div>
+                <div class="stat-item">支持个性化排序</div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        const classificationToggle = document.getElementById('classification-toggle');
+        const resultList = document.getElementById('result-list');
+        const loading = document.getElementById('loading');
+        const noResults = document.getElementById('no-results');
+        const classificationResult = document.getElementById('classification-result');
+        const debugToggle = document.getElementById('debug-toggle');
+        const debugInfo = document.getElementById('debug-info');
+        const resultsTitle = document.getElementById('results-title');
+
+        let selectedCategory = 'all';
+        let showDebug = false;
+
+        // 搜索功能
+        async function performSearch() {
+            const query = searchInput.value.trim();
+            if (!query) {
+                alert('请输入搜索关键词');
+                return;
+            }
+
+            // 显示调试信息
+            if (showDebug) {
+                debugInfo.innerHTML = `
+                    <strong>搜索参数:</strong><br>
+                    查询: "${query}"<br>
+                    类别过滤: ${selectedCategory}<br>
+                    使用分类: ${classificationToggle.checked}<br>
+                    时间: ${new Date().toLocaleTimeString()}
+                `;
+                debugInfo.classList.add('show');
+            }
+
+            // 更新标题
+            if (selectedCategory === 'all') {
+                resultsTitle.textContent = `搜索: "${query}"`;
+            } else {
+                const activeBtn = document.querySelector('.category-btn.active');
+                const categoryName = activeBtn ? activeBtn.textContent : selectedCategory;
+                resultsTitle.textContent = `${categoryName}: "${query}"`;
+            }
+
+            // 显示加载状态
+            loading.classList.add('show');
+            resultList.innerHTML = '';
+            noResults.classList.remove('show');
+            classificationResult.classList.remove('show');
+
+            // 准备请求数据
+            const formData = new FormData();
+            formData.append('query', query);
+            formData.append('category_filter', selectedCategory);
+            formData.append('use_classification', classificationToggle.checked);
+
+            try {
+                const startTime = Date.now();
+                const response = await fetch('/search', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                const endTime = Date.now();
+
+                // 隐藏加载状态
+                loading.classList.remove('show');
+
+                // 更新调试信息
+                if (showDebug) {
+                    debugInfo.innerHTML += `<br><strong>响应数据:</strong><br>
+                    状态: ${data.status || 'success'}<br>
+                    结果数量: ${data.search_results ? data.search_results.length : 0}<br>
+                    耗时: ${endTime - startTime}ms<br>
+                    时间: ${new Date().toLocaleTimeString()}`;
+                }
+
+                if (data.error) {
+                    alert('错误: ' + data.error);
+                    return;
+                }
+
+                // 显示分类结果
+                if (data.classification_result) {
+                    const category = data.classification_result.category_name;
+                    const confidence = data.classification_result.confidence;
+
+                    document.getElementById('predicted-category').textContent = `预测类别: ${category}`;
+
+                    if (confidence !== null && confidence !== undefined) {
+                        document.getElementById('confidence').textContent = ` (置信度: ${confidence.toFixed(3)})`;
+                    } else {
+                        document.getElementById('confidence').textContent = '';
+                    }
+
+                    classificationResult.classList.add('show');
+                }
+
+                // 显示搜索结果
+                if (data.search_results && data.search_results.length > 0) {
+                    displayResults(data.search_results);
+                } else {
+                    noResults.classList.add('show');
+                }
+
+            } catch (error) {
+                console.error('搜索错误:', error);
+                loading.classList.remove('show');
+
+                if (showDebug) {
+                    debugInfo.innerHTML += `<br><strong>错误:</strong> ${error.message}`;
+                }
+
+                alert('搜索过程中发生错误，请查看控制台');
+            }
+        }
+
+        // 显示搜索结果
+        function displayResults(results) {
+            resultList.innerHTML = '';
+
+            results.forEach((result, index) => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+
+                // 创建分数显示（0-1范围）
+                const scorePercent = Math.min(Math.round((result.score || 0) * 100), 100);
+                let scoreColor, scoreText;
+
+                if (scorePercent > 80) {
+                    scoreColor = '#4CAF50';
+                    scoreText = '高相关';
+                } else if (scorePercent > 60) {
+                    scoreColor = '#FF9800';
+                    scoreText = '中相关';
+                } else {
+                    scoreColor = '#F44336';
+                    scoreText = '低相关';
+                }
+
+                resultItem.innerHTML = `
+                    <div class="result-title">
+                        <span>${index + 1}. ${result.title}</span>
+                        <span style="font-size:12px; color:${scoreColor};">
+                            ${scoreText} (${scorePercent}%)
+                        </span>
+                    </div>
+                    <div class="result-content">${result.content}</div>
+                    <div class="result-meta">
+                        <span class="result-category">${result.category_name}</span>
+                        <span class="result-id">ID: ${result.id}</span>
+                    </div>
+                `;
+
+                resultList.appendChild(resultItem);
+            });
+        }
+
+        // 按类别搜索
+        async function searchByCategory(categoryId) {
+            loading.classList.add('show');
+            resultList.innerHTML = '';
+            noResults.classList.remove('show');
+            classificationResult.classList.remove('show');
+
+            // 更新标题
+            const activeBtn = document.querySelector('.category-btn.active');
+            const categoryName = activeBtn ? activeBtn.textContent : `类别 ${categoryId}`;
+            resultsTitle.textContent = `类别: ${categoryName}`;
+
+            try {
+                const response = await fetch(`/category/${categoryId}`);
+                const data = await response.json();
+
+                loading.classList.remove('show');
+
+                if (data.results && data.results.length > 0) {
+                    displayResults(data.results);
+                } else {
+                    noResults.classList.add('show');
+                }
+
+            } catch (error) {
+                console.error('类别搜索错误:', error);
+                loading.classList.remove('show');
+                alert('类别搜索失败');
+            }
+        }
+
+        // 事件监听器
+        searchBtn.addEventListener('click', performSearch);
+
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        // 类别按钮点击事件
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // 更新按钮状态
+                categoryBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                selectedCategory = btn.dataset.category;
+
+                // 如果是"所有类别"，清空结果等待搜索
+                if (selectedCategory === 'all') {
+                    resultList.innerHTML = '';
+                    noResults.classList.remove('show');
+                    resultsTitle.textContent = '搜索结果';
+                    if (searchInput.value.trim()) {
+                        performSearch();
+                    }
+                } else {
+                    // 按类别搜索
+                    searchByCategory(parseInt(selectedCategory));
+                }
+            });
+        });
+
+        // 调试按钮
+        debugToggle.addEventListener('click', () => {
+            showDebug = !showDebug;
+            debugToggle.textContent = showDebug ? '隐藏调试' : '调试信息';
+            debugToggle.style.background = showDebug ? '#667eea' : '#f9f9f9';
+            debugToggle.style.color = showDebug ? 'white' : 'black';
+            if (!showDebug) {
+                debugInfo.classList.remove('show');
+            }
+        });
+
+        // 初始加载时显示示例
+        window.addEventListener('load', () => {
+            // 设置默认搜索词
+            searchInput.value = '科技';
+
+            // 稍微延迟后执行搜索，让用户看到界面
+            setTimeout(() => {
+                if (searchInput.value.trim()) {
+                    performSearch();
+                }
+            }, 800);
+
+            // 获取系统信息
+            fetch('/api/stats')
+                .then(response => response.json())
+                .then(data => {
+                    if (showDebug) {
+                        debugInfo.innerHTML = `<strong>系统信息:</strong><br>
+                        类别数量: ${data.categories_count || '未知'}<br>
+                        索引文档: ${data.index_docs || '未知'}<br>
+                        状态: ${data.status || '未知'}`;
+                        debugInfo.classList.add('show');
+                    }
+                })
+                .catch(error => console.error('获取系统信息失败:', error));
+        });
+    </script>
+</body>
+</html>

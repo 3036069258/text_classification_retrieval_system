@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统错误 - 中文文本分类与检索系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .error-container {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .error-header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .error-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .error-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .error-header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .error-content {
+            padding: 40px;
+        }
+
+        .error-message {
+            background: #fff5f5;
+            border-left: 4px solid #ff6b6b;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .error-message h3 {
+            color: #d63031;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .error-message p {
+            color: #666;
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+
+        .error-details {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid #e9ecef;
+        }
+
+        .error-details h4 {
+            color: #555;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .details-list {
+            list-style: none;
+        }
+
+        .details-list li {
+            padding: 10px 0;
+            border-bottom: 1px dashed #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .details-list li:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .detail-value {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .error-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 25px;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #555;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .error-footer {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+            font-size: 0.9rem;
+            border-top: 1px solid #e9ecef;
+            background: #f8f9fa;
+        }
+
+        .error-footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .error-footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .error-header {
+                padding: 20px;
+            }
+
+            .error-header h1 {
+                font-size: 2rem;
+            }
+
+            .error-content {
+                padding: 20px;
+            }
+
+            .error-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                min-width: 100%;
+            }
+        }
+
+        /* 调试信息样式 */
+        .debug-section {
+            margin-top: 30px;
+            padding: 15px;
+            background: #e8f4fd;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+            display: none;
+        }
+
+        .debug-toggle {
+            background: none;
+            border: none;
+            color: #2196f3;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 5px 0;
+            text-decoration: underline;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .debug-content {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-header">
+            <div class="error-icon">⚠️</div>
+            <h1>系统遇到问题</h1>
+            <p>中文文本分类与检索系统暂时无法处理您的请求</p>
+        </div>
+
+        <div class="error-content">
+            <div class="error-message">
+                <h3>📝 错误信息</h3>
+                <p>{{ message }}</p>
+            </div>
+
+            <div class="error-details">
+                <h4>🔧 系统信息</h4>
+                <ul class="details-list">
+                    <li>
+                        <span class="detail-label">错误时间：</span>
+                        <span class="detail-value" id="error-time"></span>
+                    </li>
+                    <li>
+                        <span class="detail-label">页面地址：</span>
+                        <span class="detail-value" id="page-url"></span>
+                    </li>
+                    <li>
+                        <span class="detail-label">用户代理：</span>
+                        <span class="detail-value" id="user-agent"></span>
+                    </li>
+                </ul>
+            </div>
+
+            <button class="debug-toggle" onclick="toggleDebug()">
+                <span>🔍 显示调试信息</span>
+                <span id="debug-icon">▶</span>
+            </button>
+
+            <div class="debug-section" id="debug-section">
+                <div class="debug-content">
+                    <strong>错误详情：</strong><br>
+                    <div id="error-details">无额外调试信息</div>
+                </div>
+            </div>
+
+            <div class="error-actions">
+                <a href="/" class="btn btn-primary">
+                    🏠 返回首页
+                </a>
+                <a href="/search" class="btn btn-secondary">
+                    🔍 搜索页面
+                </a>
+                <button class="btn btn-secondary" onclick="location.reload()">
+                    🔄 刷新页面
+                </button>
+            </div>
+        </div>
+
+        <div class="error-footer">
+            <p>信息检索课程项目 - 中文文本分类与检索系统</p>
+            <p>如果问题持续存在，请检查服务器状态或联系管理员</p>
+            <p>访问 <a href="/health">健康检查页面</a> 查看系统状态</p>
+        </div>
+    </div>
+
+    <script>
+        // 设置错误时间
+        document.getElementById('error-time').textContent = new Date().toLocaleString('zh-CN');
+
+        // 设置当前页面URL
+        document.getElementById('page-url').textContent = window.location.href;
+
+        // 设置用户代理
+        document.getElementById('user-agent').textContent = navigator.userAgent.substring(0, 50) + '...';
+
+        // 调试信息切换
+        function toggleDebug() {
+            const debugSection = document.getElementById('debug-section');
+            const debugIcon = document.getElementById('debug-icon');
+
+            if (debugSection.style.display === 'block') {
+                debugSection.style.display = 'none';
+                debugIcon.textContent = '▶';
+                document.querySelector('.debug-toggle span:first-child').textContent = '🔍 显示调试信息';
+            } else {
+                debugSection.style.display = 'block';
+                debugIcon.textContent = '▼';
+                document.querySelector('.debug-toggle span:first-child').textContent = '🔍 隐藏调试信息';
+
+                // 收集更多调试信息
+                const debugInfo = {
+                    '页面标题': document.title,
+                    '视口尺寸': window.innerWidth + '×' + window.innerHeight,
+                    '在线状态': navigator.onLine ? '在线' : '离线',
+                    'Cookie启用': navigator.cookieEnabled ? '是' : '否',
+                    '语言': navigator.language,
+                    '平台': navigator.platform,
+                    '内存信息': window.performance ? '可用' : '不可用'
+                };
+
+                let debugHtml = '';
+                for (const [key, value] of Object.entries(debugInfo)) {
+                    debugHtml += `<strong>${key}:</strong> ${value}<br>`;
+                }
+
+                document.getElementById('error-details').innerHTML = debugHtml;
+            }
+        }
+
+        // 自动隐藏调试信息（如果太长）
+        const errorMessage = document.querySelector('.error-message p').textContent;
+        if (errorMessage.length > 200) {
+            document.querySelector('.debug-toggle').style.display = 'none';
+        }
+
+        // 添加键盘快捷键
+        document.addEventListener('keydown', function(event) {
+            // Ctrl+Alt+R 刷新页面
+            if (event.ctrlKey && event.altKey && event.key === 'r') {
+                location.reload();
+            }
+            // Ctrl+Alt+H 返回首页
+            if (event.ctrlKey && event.altKey && event.key === 'h') {
+                window.location.href = '/';
+            }
+        });
+
+        // 页面加载完成后显示提示
+        window.addEventListener('load', function() {
+            console.log('错误页面已加载，错误信息:', '{{ message }}');
+        });
+    </script>
+</body>
+</html>
